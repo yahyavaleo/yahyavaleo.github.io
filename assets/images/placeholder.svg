@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <pattern id="diagonal-hatch" width="24" height="24" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+      <rect width="24" height="24" fill="#ffffff" />
+      <line x1="0" y1="0" x2="0" y2="24" stroke="#0d0d0d" stroke-width="8" />
+    </pattern>
+  </defs>
+  <rect width="512" height="512" fill="url(#diagonal-hatch)" />
+  <rect x="106" y="216" width="300" height="80" fill="#ffffff" stroke="#0d0d0d" stroke-width="4" />
+  <text
+    x="256"
+    y="266"
+    text-anchor="middle"
+    font-family="Arial, sans-serif"
+    font-size="28"
+    font-weight="700"
+    letter-spacing="2"
+    fill="#0d0d0d"
+  >
+    CONFIDENTIAL
+  </text>
+</svg>

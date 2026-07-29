@@ -57,4 +57,80 @@ document.addEventListener("DOMContentLoaded", () => {
       mobileMenu.classList.remove("show");
     });
   });
+
+  const carouselStage = document.querySelector(".carousel-stage");
+
+  if (carouselStage) {
+    const cards = Array.from(
+      carouselStage.querySelectorAll(".project-card")
+    );
+    const count = cards.length;
+    const dashes = document.querySelectorAll(".carousel-dash");
+
+    let activeIndex = 0;
+
+    const render = () => {
+      cards.forEach((card, i) => {
+        const diff = (i - activeIndex + count) % count;
+        card.classList.remove("is-active", "is-prev", "is-next", "is-hidden");
+        if (diff === 0) {
+          card.classList.add("is-active");
+        } else if (diff === 1) {
+          card.classList.add("is-next");
+        } else if (diff === count - 1) {
+          card.classList.add("is-prev");
+        } else {
+          card.classList.add("is-hidden");
+        }
+      });
+      dashes.forEach((dash, i) => {
+        dash.classList.toggle("active", i === activeIndex);
+      });
+    };
+
+    const goTo = (newIndex) => {
+      activeIndex = ((newIndex % count) + count) % count;
+      render();
+    };
+
+    const next = () => goTo(activeIndex + 1);
+    const prev = () => goTo(activeIndex - 1);
+
+    cards.forEach((card, i) => {
+      card.addEventListener("click", (event) => {
+        if (
+          card.classList.contains("is-prev") ||
+          card.classList.contains("is-next")
+        ) {
+          event.preventDefault();
+          goTo(i);
+        }
+      });
+    });
+
+    dashes.forEach((dash, i) => {
+      dash.addEventListener("click", () => goTo(i));
+    });
+
+    let wheelLock = false;
+    carouselStage.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        if (wheelLock) return;
+        wheelLock = true;
+        if (event.deltaY > 0 || event.deltaX > 0) {
+          next();
+        } else {
+          prev();
+        }
+        setTimeout(() => {
+          wheelLock = false;
+        }, 500);
+      },
+      { passive: false }
+    );
+
+    render();
+  }
 });

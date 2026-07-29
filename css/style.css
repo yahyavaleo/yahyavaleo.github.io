@@ -279,6 +279,18 @@ body {
   text-align: center;
 }
 
+.experience-statement + .experience-statement {
+  margin-top: 36px;
+}
+
+.experience-statement:first-child {
+  margin-top: 72px;
+}
+
+.experience-statement:last-child {
+  margin-bottom: 72px;
+}
+
 /* ====== Experience marquee : BEGIN ====== */
 
 .experience-marquee {
@@ -351,6 +363,73 @@ body {
   font-weight: 400;
   text-transform: uppercase;
 }
+
+/* ====== Carousel : BEGIN ====== */
+
+.portfolio-carousel {
+  display: flex;
+  justify-content: center;
+}
+
+.carousel-stage {
+  position: relative;
+}
+
+.carousel-stage .project-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.carousel-stage .project-card.is-active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  z-index: 3;
+  pointer-events: auto;
+}
+
+.carousel-stage .project-card.is-prev {
+  transform: translate(-135%, -50%) scale(0.78);
+  opacity: 0.4;
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.carousel-stage .project-card.is-next {
+  transform: translate(35%, -50%) scale(0.78);
+  opacity: 0.4;
+  z-index: 2;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.carousel-stage .project-card.is-hidden {
+  transform: translate(-50%, -50%) scale(0.6);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.carousel-indicators {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.carousel-dash {
+  background-color: var(--black);
+  opacity: 0.3;
+  transition: opacity 0.3s ease, width 0.3s ease;
+}
+
+.carousel-dash.active {
+  opacity: 1;
+}
+
+/* ====== Carousel : END ====== */
 
 /* ====== Project card : BEGIN ====== */
 
@@ -818,7 +897,27 @@ body {
     font-size: 6vw;
   }
 
-  .project-card {
+  .carousel-stage {
+    width: 960px;
+    height: 512px;
+  }
+
+  .carousel-indicators {
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .carousel-dash {
+    width: 32px;
+    height: 5px;
+    border-radius: 3px;
+  }
+
+  .carousel-dash.active {
+    width: 56px;
+  }
+
+  .carousel-stage .project-card {
     width: 960px;
     height: 512px;
     padding: 48px;
@@ -1165,6 +1264,18 @@ body {
     text-align: left;
   }
 
+  .experience-statement + .experience-statement {
+    margin-top: 24px;
+  }
+
+  .experience-statement:first-child {
+    margin-top: 48px;
+  }
+
+  .experience-statement:last-child {
+    margin-bottom: 48px;
+  }
+
   .experience-marquee {
     padding-top: 3vw;
     padding-bottom: 2vw;
@@ -1211,13 +1322,35 @@ body {
     font-size: 10vw;
   }
 
-  .project-card {
-    width: 95%;
+  .carousel-stage {
+    width: min(80vw, 380px);
+    height: 560px;
+  }
+
+  .carousel-indicators {
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .carousel-dash {
+    width: 20px;
+    height: 4px;
+    border-radius: 2px;
+  }
+
+  .carousel-dash.active {
+    width: 36px;
+  }
+
+  .carousel-stage .project-card {
+    width: min(80vw, 380px);
+    height: 560px;
     padding: 14px;
     border-radius: 16px;
     display: flex;
     align-items: center;
     flex-direction: column;
+    overflow: hidden;
   }
 
   .project-image {
