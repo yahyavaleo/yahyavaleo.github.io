@@ -131,6 +131,77 @@ document.addEventListener("DOMContentLoaded", () => {
       { passive: false }
     );
 
+    let touchStartX = null;
+    let touchStartY = null;
+    let isSwiping = false;
+
+    const setDragX = (px) => {
+      carouselStage.style.setProperty("--drag-x", `${px}px`);
+    };
+
+    const endDrag = (deltaX) => {
+      carouselStage.classList.remove("is-dragging");
+      setDragX(0);
+      const threshold = carouselStage.getBoundingClientRect().width * 0.15;
+      if (isSwiping && Math.abs(deltaX) > threshold) {
+        if (deltaX < 0) {
+          next();
+        } else {
+          prev();
+        }
+      }
+      touchStartX = null;
+      touchStartY = null;
+      isSwiping = false;
+    };
+
+    carouselStage.addEventListener(
+      "touchstart",
+      (event) => {
+        const touch = event.touches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+        isSwiping = false;
+      },
+      { passive: true }
+    );
+
+    carouselStage.addEventListener(
+      "touchmove",
+      (event) => {
+        if (touchStartX === null) return;
+        const touch = event.touches[0];
+        const deltaX = touch.clientX - touchStartX;
+        const deltaY = touch.clientY - touchStartY;
+        if (
+          !isSwiping &&
+          Math.abs(deltaX) > Math.abs(deltaY) &&
+          Math.abs(deltaX) > 6
+        ) {
+          isSwiping = true;
+          carouselStage.classList.add("is-dragging");
+        }
+        if (isSwiping) {
+          event.preventDefault();
+          const maxDrag = carouselStage.getBoundingClientRect().width * 0.6;
+          const clamped = Math.max(-maxDrag, Math.min(maxDrag, deltaX));
+          setDragX(clamped);
+        }
+      },
+      { passive: false }
+    );
+
+    carouselStage.addEventListener("touchend", (event) => {
+      if (touchStartX === null) return;
+      const touch = event.changedTouches[0];
+      endDrag(touch.clientX - touchStartX);
+    });
+
+    carouselStage.addEventListener("touchcancel", () => {
+      if (touchStartX === null) return;
+      endDrag(0);
+    });
+
     render();
   }
 });

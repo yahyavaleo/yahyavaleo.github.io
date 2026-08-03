@@ -373,6 +373,7 @@ body {
 
 .carousel-stage {
   position: relative;
+  --drag-x: 0px;
 }
 
 .carousel-stage .project-card {
@@ -380,18 +381,23 @@ body {
   top: 50%;
   left: 50%;
   margin: 0;
-  transition: transform 0.45s ease, opacity 0.45s ease;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.carousel-stage.is-dragging .project-card {
+  transition: none;
 }
 
 .carousel-stage .project-card.is-active {
-  transform: translate(-50%, -50%) scale(1);
+  transform: translate(calc(-50% + var(--drag-x, 0px)), -50%) scale(1);
   opacity: 1;
   z-index: 3;
   pointer-events: auto;
 }
 
 .carousel-stage .project-card.is-prev {
-  transform: translate(-135%, -50%) scale(0.78);
+  transform: translate(calc(-155% + var(--drag-x, 0px)), -50%) scale(0.72);
   opacity: 0.4;
   z-index: 2;
   cursor: pointer;
@@ -399,7 +405,7 @@ body {
 }
 
 .carousel-stage .project-card.is-next {
-  transform: translate(35%, -50%) scale(0.78);
+  transform: translate(calc(55% + var(--drag-x, 0px)), -50%) scale(0.72);
   opacity: 0.4;
   z-index: 2;
   cursor: pointer;
@@ -407,7 +413,7 @@ body {
 }
 
 .carousel-stage .project-card.is-hidden {
-  transform: translate(-50%, -50%) scale(0.6);
+  transform: translate(calc(-50% + var(--drag-x, 0px)), -50%) scale(0.6);
   opacity: 0;
   z-index: 1;
   pointer-events: none;
@@ -437,21 +443,39 @@ body {
   background-color: var(--gold);
   border: 2px solid var(--black);
   box-shadow: 4px 4px 0 0 var(--black);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.project-header {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  border-bottom: 2px solid var(--black);
 }
 
 .project-image {
-  border: 2px solid var(--black);
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-right: 2px solid var(--black);
+  flex-shrink: 0;
+}
+
+.project-title {
+  color: var(--black);
+  font-family: var(--font-heading);
+  font-weight: 400;
 }
 
 .project-body {
   color: var(--black);
   font-family: Roobert, Arial, sans-serif;
-  position: relative;
-  text-overflow: ellipsis;
-}
-
-.project-description {
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .project-description li {
@@ -473,12 +497,6 @@ body {
   background-color: rgba(0, 0, 0, 0.2);
 }
 
-.project-title {
-  color: var(--black);
-  font-family: var(--font-heading);
-  font-weight: 400;
-}
-
 .project-link {
   color: var(--black);
   font-family: var(--font-heading);
@@ -489,12 +507,13 @@ body {
   background-color: var(--mint);
   border: 2px solid var(--black);
   box-shadow: 1px 1px 0 0 var(--black);
-  position: absolute;
-  bottom: 0;
-  right: 0;
   display: flex;
   justify-content: center;
   align-items: center;
+  align-self: stretch;
+  flex-shrink: 0;
+  margin-top: auto;
+  padding: 0 20px;
 }
 
 .project-link:hover {
@@ -898,8 +917,8 @@ body {
   }
 
   .carousel-stage {
-    width: 960px;
-    height: 512px;
+    width: clamp(600px, 44vw, 760px);
+    height: clamp(340px, 52vh, 640px);
   }
 
   .carousel-indicators {
@@ -918,42 +937,33 @@ body {
   }
 
   .carousel-stage .project-card {
-    width: 960px;
-    height: 512px;
-    padding: 48px;
+    width: clamp(600px, 44vw, 760px);
+    height: clamp(340px, 52vh, 640px);
     border-radius: 32px;
-    display: flex;
-    align-items: center;
-    gap: 48px;
   }
 
-  .project-image {
-    max-width: 416px;
-    border-radius: 16px;
-  }
-
-  .project-body {
-    height: 416px;
-    font-size: 18px;
-    line-height: 24px;
+  .project-header {
+    height: 128px;
   }
 
   .project-title {
-    margin-top: 10px;
-    margin-bottom: 32px;
-    font-size: 40px;
+    padding: 0 28px;
+    font-size: 30px;
   }
 
-  .project-description {
-    height: 330px;
+  .project-body {
+    padding: 24px 40px 32px;
+    gap: 16px;
+    font-size: 17px;
+    line-height: 24px;
   }
 
   .project-description p {
-    margin: 16px 0;
+    margin: 0 0 12px;
   }
 
   .project-description ul {
-    margin: 16px 0;
+    margin: 0;
     padding-left: 24px;
   }
 
@@ -963,8 +973,7 @@ body {
   }
 
   .project-link {
-    width: 235px;
-    height: 60px;
+    height: 52px;
     font-size: 16px;
     border-radius: 12px;
   }
@@ -1102,7 +1111,7 @@ body {
   .mobile-menu {
     position: fixed;
     top: 0;
-    right: -100%;
+    right: 0;
     z-index: 100;
     width: 100vw;
     height: 100vh;
@@ -1112,11 +1121,13 @@ body {
     border: 2px solid var(--black);
     justify-content: center;
     align-items: center;
-    transition: right 0.4s ease-in-out;
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
 
   .mobile-menu.show {
-    right: 0;
+    transform: translateX(0);
   }
 
   .mobile-menu-container {
@@ -1323,8 +1334,16 @@ body {
   }
 
   .carousel-stage {
-    width: min(80vw, 380px);
-    height: 560px;
+    width: min(84vw, 340px);
+    height: 440px;
+  }
+
+  .carousel-stage .project-card.is-prev {
+    transform: translate(calc(-138% + var(--drag-x, 0px)), -50%) scale(0.78);
+  }
+
+  .carousel-stage .project-card.is-next {
+    transform: translate(calc(38% + var(--drag-x, 0px)), -50%) scale(0.78);
   }
 
   .carousel-indicators {
@@ -1343,37 +1362,33 @@ body {
   }
 
   .carousel-stage .project-card {
-    width: min(80vw, 380px);
-    height: 560px;
-    padding: 14px;
+    width: min(84vw, 340px);
+    height: 440px;
     border-radius: 16px;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .project-image {
-    width: 100%;
-    border-radius: 8px;
-  }
-
-  .project-body {
-    font-size: 18px;
+  .project-header {
+    height: 88px;
   }
 
   .project-title {
-    margin-top: 24px;
-    margin-bottom: 8px;
-    font-size: 24px;
+    padding: 0 18px;
+    font-size: 20px;
+  }
+
+  .project-body {
+    padding: 14px 18px 18px;
+    gap: 10px;
+    font-size: 15px;
   }
 
   .project-description p {
-    margin: 16px 0;
+    margin: 0 0 10px;
   }
 
   .project-description ul {
-    margin: 8px 0;
+    margin: 0;
     padding-left: 20px;
   }
 
@@ -1383,8 +1398,6 @@ body {
   }
 
   .project-link {
-    position: static;
-    margin: 16px 0;
     height: 40px;
     border-radius: 8px;
     font-size: 16px;
