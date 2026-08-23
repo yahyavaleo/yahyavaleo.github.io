@@ -367,22 +367,31 @@ body {
 /* ====== Carousel : BEGIN ====== */
 
 .portfolio-carousel {
+  width: 100%;
   display: flex;
   justify-content: center;
+  /* Clips the peeking neighbour cards at the section edge instead of letting
+     them run off the viewport on wide screens. */
+  overflow: hidden;
 }
 
 .carousel-stage {
   position: relative;
+  /* All cards share a single grid cell, so the stage is exactly as tall as the
+     tallest card and every card matches that height. No viewport-based sizing. */
+  display: grid;
+  grid-template-columns: 1fr;
   --drag-x: 0px;
+  --peek: 62%;
+  --peek-scale: 0.88;
 }
 
 .carousel-stage .project-card {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  grid-area: 1 / 1;
   margin: 0;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.32s linear;
 }
 
 .carousel-stage.is-dragging .project-card {
@@ -390,33 +399,43 @@ body {
 }
 
 .carousel-stage .project-card.is-active {
-  transform: translate(calc(-50% + var(--drag-x, 0px)), -50%) scale(1);
+  transform: translateX(var(--drag-x, 0px));
   opacity: 1;
   z-index: 3;
   pointer-events: auto;
 }
 
 .carousel-stage .project-card.is-prev {
-  transform: translate(calc(-155% + var(--drag-x, 0px)), -50%) scale(0.72);
-  opacity: 0.4;
+  transform: translateX(calc(var(--peek) * -1 + var(--drag-x, 0px)))
+    scale(var(--peek-scale));
+  opacity: 0.45;
   z-index: 2;
   cursor: pointer;
   pointer-events: auto;
 }
 
 .carousel-stage .project-card.is-next {
-  transform: translate(calc(55% + var(--drag-x, 0px)), -50%) scale(0.72);
-  opacity: 0.4;
+  transform: translateX(calc(var(--peek) + var(--drag-x, 0px)))
+    scale(var(--peek-scale));
+  opacity: 0.45;
   z-index: 2;
   cursor: pointer;
   pointer-events: auto;
 }
 
+.carousel-stage .project-card.is-prev:hover,
+.carousel-stage .project-card.is-next:hover {
+  opacity: 0.7;
+}
+
 .carousel-stage .project-card.is-hidden {
-  transform: translate(calc(-50% + var(--drag-x, 0px)), -50%) scale(0.6);
+  transform: translateX(var(--drag-x, 0px)) scale(var(--peek-scale));
   opacity: 0;
   z-index: 1;
   pointer-events: none;
+  /* Keeps off-stage cards out of the tab order so focus cannot scroll them
+     into the clipped carousel. */
+  visibility: hidden;
 }
 
 .carousel-indicators {
@@ -445,7 +464,9 @@ body {
   box-shadow: 4px 4px 0 0 var(--black);
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  /* Height comes from the content, so the card never stretches into a slab of
+     empty gold on tall screens. */
+  overflow: hidden;
 }
 
 .project-header {
@@ -456,7 +477,6 @@ body {
 }
 
 .project-image {
-  height: 100%;
   aspect-ratio: 1;
   object-fit: cover;
   border-right: 2px solid var(--black);
@@ -467,6 +487,9 @@ body {
   color: var(--black);
   font-family: var(--font-heading);
   font-weight: 400;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .project-body {
@@ -916,14 +939,20 @@ body {
     font-size: 6vw;
   }
 
+  .portfolio-carousel {
+    /* Room for the card shadow, which the overflow clip would otherwise cut. */
+    padding: 8px 0 12px;
+  }
+
   .carousel-stage {
-    width: clamp(600px, 44vw, 760px);
-    height: clamp(340px, 52vh, 640px);
+    width: min(100%, 760px);
+    --peek: 60%;
+    --peek-scale: 0.9;
   }
 
   .carousel-indicators {
     gap: 12px;
-    margin-top: 24px;
+    margin-top: 8px;
   }
 
   .carousel-dash {
@@ -937,25 +966,26 @@ body {
   }
 
   .carousel-stage .project-card {
-    width: clamp(600px, 44vw, 760px);
-    height: clamp(340px, 52vh, 640px);
-    border-radius: 32px;
+    width: 100%;
+    border-radius: 28px;
+    box-shadow: 6px 6px 0 0 var(--black);
   }
 
-  .project-header {
-    height: 128px;
+  .project-image {
+    width: 152px;
+    height: 152px;
   }
 
   .project-title {
-    padding: 0 28px;
-    font-size: 30px;
+    padding: 0 32px;
+    font-size: 34px;
   }
 
   .project-body {
-    padding: 24px 40px 32px;
-    gap: 16px;
+    padding: 28px 40px 32px;
+    gap: 24px;
     font-size: 17px;
-    line-height: 24px;
+    line-height: 26px;
   }
 
   .project-description p {
@@ -973,7 +1003,7 @@ body {
   }
 
   .project-link {
-    height: 52px;
+    height: 56px;
     font-size: 16px;
     border-radius: 12px;
   }
@@ -1333,22 +1363,19 @@ body {
     font-size: 10vw;
   }
 
+  .portfolio-carousel {
+    padding: 6px 0 10px;
+  }
+
   .carousel-stage {
     width: min(84vw, 340px);
-    height: 440px;
-  }
-
-  .carousel-stage .project-card.is-prev {
-    transform: translate(calc(-138% + var(--drag-x, 0px)), -50%) scale(0.78);
-  }
-
-  .carousel-stage .project-card.is-next {
-    transform: translate(calc(38% + var(--drag-x, 0px)), -50%) scale(0.78);
+    --peek: 64%;
+    --peek-scale: 0.84;
   }
 
   .carousel-indicators {
     gap: 8px;
-    margin-top: 16px;
+    margin-top: 8px;
   }
 
   .carousel-dash {
@@ -1362,13 +1389,12 @@ body {
   }
 
   .carousel-stage .project-card {
-    width: min(84vw, 340px);
-    height: 440px;
+    width: 100%;
     border-radius: 16px;
-    -webkit-overflow-scrolling: touch;
   }
 
-  .project-header {
+  .project-image {
+    width: 88px;
     height: 88px;
   }
 
@@ -1378,9 +1404,10 @@ body {
   }
 
   .project-body {
-    padding: 14px 18px 18px;
-    gap: 10px;
+    padding: 18px 18px 18px;
+    gap: 16px;
     font-size: 15px;
+    line-height: 22px;
   }
 
   .project-description p {
